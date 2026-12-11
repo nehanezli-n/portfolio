@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-ink: #000000;
+  --surface-elevated: #17151D;
+  --surface-subtle: #251C39;
+  --border-hairline: #31264A;
+  --text-bone: #F5F2FA;
+  --text-muted: #B0A6C7;
+  --accent-royal: #4820A0;
+  --accent-coral: #7029D9;
+  --accent-coral-hover: #913FF0;
+  --accent-lavender: #B58AEF;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--bg-ink);
+  --color-surface: var(--surface-elevated);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-bone: var(--text-bone);
+  --color-muted: var(--text-muted);
+  --color-royal: var(--accent-royal);
+  --color-coral: var(--accent-coral);
+  --color-coral-hover: var(--accent-coral-hover);
+  --color-lavender: var(--accent-lavender);
+  --font-display: var(--font-league-gothic), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-ink);
+  color: var(--text-bone);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-ink);
+  color: var(--text-bone);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--accent-coral);
+  color: var(--text-bone);
+}
+
+/* Atmospheric Royal Purple & Electric Violet gradients */
+.bg-hero-glow {
+  background:
+    radial-gradient(60% 55% at 50% 34%, rgba(112, 41, 217, 0.45) 0%, rgba(72, 32, 160, 0.24) 40%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(45% 45% at 22% 20%, rgba(145, 63, 240, 0.14) 0%, rgba(0, 0, 0, 0) 70%);
+  mask-image: linear-gradient(to bottom, black 0%, black 42%, transparent 62%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 42%, transparent 62%);
+}
+
+.bg-section-gradient {
+  background: linear-gradient(180deg, #000000 0%, #17151D 50%, #000000 100%);
+}
+
+.bg-card-gradient {
+  background: linear-gradient(145deg, #251C39 0%, #17151D 65%, #110D19 100%);
+}
+
+.bg-cta-gradient {
+  background: radial-gradient(
+    80% 90% at 50% 0%,
+    rgba(112, 41, 217, 0.32) 0%,
+    rgba(37, 28, 57, 0.9) 55%,
+    #17151D 100%
+  );
+}
+
+/* Subtle editorial film grain overlay */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Marquee keyframes (GPU-composited transform only) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-scroll-reverse 38s linear infinite;
+}
+
+/* BlogCover minimal stroke draw-in on card hover */
+.blog-cover-motif path,
+.blog-cover-motif circle,
+.blog-cover-motif rect {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .blog-cover-motif path,
+.group:hover .blog-cover-motif circle,
+.group:hover .blog-cover-motif rect {
+  stroke-dashoffset: 840;
+}
+
+.pause-on-hover:hover .animate-marquee,
+.pause-on-hover:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+/* Edge mask fade for marquees */
+.mask-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee,
+  .animate-marquee-reverse {
+    animation: none !important;
+  }
+
+  .blog-cover-motif path,
+  .blog-cover-motif circle,
+  .blog-cover-motif rect {
+    transition: none !important;
+  }
 }
