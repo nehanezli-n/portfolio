@@ -1,0 +1,87 @@
+[
+  {
+    "_id": "author-neha",
+    "_type": "author",
+    "name": "Neha Nezli N",
+    "slug": { "_type": "slug", "current": "neha-nezli-n" },
+    "role": "Digital Marketing Strategist",
+    "bio": "Digital marketer from Malappuram, Kerala working across performance marketing, web development and social media strategy."
+  },
+  {
+    "_id": "category-performance",
+    "_type": "category",
+    "title": "Performance Marketing",
+    "slug": { "_type": "slug", "current": "performance-marketing" },
+    "description": "Paid search, Meta Ads, tracking and conversion optimisation."
+  },
+  {
+    "_id": "category-seo",
+    "_type": "category",
+    "title": "Local SEO",
+    "slug": { "_type": "slug", "current": "local-seo" },
+    "description": "Google Business Profile, technical SEO and local visibility."
+  },
+  {
+    "_type": "post",
+    "title": "Where AI actually helps in performance marketing",
+    "slug": { "_type": "slug", "current": "where-ai-helps-in-performance-marketing" },
+    "excerpt": "AI speeds up bidding, variations and summaries, while positioning, offer clarity and lead quality still decide campaign returns.",
+    "publishedAt": "2026-12-01T10:00:00Z",
+    "author": { "_type": "reference", "_ref": "author-neha" },
+    "category": { "_type": "reference", "_ref": "category-performance" },
+    "body": [
+      {
+        "_type": "block",
+        "style": "normal",
+        "children": [
+          {
+            "_type": "span",
+            "text": "AI is very good at the repetitive, number-heavy parts of running ads: adjusting bids, testing creative variations and putting reports together. Decisions about your offer, audience and lead quality still decide whether a campaign makes money."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_type": "post",
+    "title": "Local SEO for Small Businesses in Malappuram",
+    "slug": { "_type": "slug", "current": "local-seo-for-small-businesses" },
+    "excerpt": "How Google Business Profile accuracy, real customer reviews and location-specific pages help local businesses rank.",
+    "publishedAt": "2026-11-15T10:00:00Z",
+    "author": { "_type": "reference", "_ref": "author-neha" },
+    "category": { "_type": "reference", "_ref": "category-seo" },
+    "body": [
+      {
+        "_type": "block",
+        "style": "normal",
+        "children": [
+          {
+            "_type": "span",
+            "text": "When someone searches for a local service near them, they check the top three map listings, scan recent reviews and tap Call or WhatsApp. Keeping your Google Business Profile accurate and your website structured for local intent makes you easier to find."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "_type": "post",
+    "title": "Google Ads vs Meta Ads for Local Businesses",
+    "slug": { "_type": "slug", "current": "google-ads-vs-meta-ads" },
+    "excerpt": "Google captures active search intent while Meta introduces your offer in the feed. Choose based on how your customers buy.",
+    "publishedAt": "2026-10-20T10:00:00Z",
+    "author": { "_type": "reference", "_ref": "author-neha" },
+    "category": { "_type": "reference", "_ref": "category-performance" },
+    "body": [
+      {
+        "_type": "block",
+        "style": "normal",
+        "children": [
+          {
+            "_type": "span",
+            "text": "If people already search Google for your service, start with Search Ads. If your offer is visual or needs discovery, start with Meta Ads."
+          }
+        ]
+      }
+    ]
+  }
+]
