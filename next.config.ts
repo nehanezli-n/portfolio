@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     qualities: [75, 85, 90],
+    dangerouslyAllowSVG: true,
     remotePatterns: [
       {
         protocol: "https",

@@ -2,7 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SITE } from "@/content/site";
+import {
+  CERTIFICATIONS_SECTION,
+  type CertificationItem,
+} from "@/content/certifications";
+import {
+  fetchAboutCertifications,
+  mapSanityCertifications,
+} from "@/sanity/lib/queries";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { CertificationsSection } from "@/components/sections/CertificationsSection";
 import { FinalCtaBand } from "@/components/sections/FinalCtaBand";
 
 export const metadata: Metadata = {
@@ -11,7 +20,12 @@ export const metadata: Metadata = {
     "About Neha Nezli N — Best Ai digital marketing strategist in Malappuram, working across performance marketing, web development and social media strategy.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const cmsAbout = await fetchAboutCertifications();
+  const certItems: CertificationItem[] = cmsAbout
+    ? mapSanityCertifications(cmsAbout.certificates)
+    : CERTIFICATIONS_SECTION.items;
+
   return (
     <>
       <section className="border-b border-hairline bg-ink py-16 sm:py-24">
@@ -95,6 +109,12 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <CertificationsSection
+        eyebrow={CERTIFICATIONS_SECTION.eyebrow}
+        heading={CERTIFICATIONS_SECTION.heading}
+        items={certItems}
+      />
 
       <FinalCtaBand />
     </>
