@@ -2,7 +2,6 @@ import { LanyardHero } from "@/components/sections/LanyardHero";
 import { ShortAbout } from "@/components/sections/ShortAbout";
 import { CertificationsSection } from "@/components/sections/CertificationsSection";
 import { ServicesFanCarousel } from "@/components/sections/ServicesFanCarousel";
-import { ResultsBento } from "@/components/sections/ResultsBento";
 import { ProcessSticky } from "@/components/sections/ProcessSticky";
 import { TestimonialsMarquee } from "@/components/sections/TestimonialsMarquee";
 import { FaqSection } from "@/components/sections/FaqSection";
@@ -65,7 +64,6 @@ export default async function HomePage() {
         items={certItems}
       />
       <ServicesFanCarousel />
-      <ResultsBento />
       <ProcessSticky />
       <TestimonialsMarquee />
       <FaqSection />

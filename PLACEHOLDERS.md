@@ -11,11 +11,7 @@ Items below are either editable placeholders or draft copy awaiting Neha's confi
 - `{{CLIENTS}}` — Clients partnered (hidden in production builds until a verified number is supplied)
 - `{{FEEDBACK}}` — Positive reviews (hidden in production builds until a verified number is supplied)
 
-## 3. Performance Results (`content/results.ts`)
-- **Metric cards (`14%` CPL, `12%` CTR, `18%` Conversions)** — Marked `Illustrative` in the UI; replace with verified campaign metrics when ready.
-- **Case studies (3 cards)** — Marked `Illustrative Sample` with editable Before/After fields; replace with verified client/project outcomes.
-
-## 4. Testimonials (`content/testimonials.ts`)
+## 3. Testimonials (`content/testimonials.ts`)
 All 9 entries are **draft copy** written for collaborator review and approval (not verbatim verified quotes):
 1. Ranna — Managing Director | Performance Marketing
 2. Ajnas Ahammed — Web Developer | Performance Marketing
