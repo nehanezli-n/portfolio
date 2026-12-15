@@ -7,7 +7,7 @@ import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SITE } from "@/content/site";
-import "./globals.css";
+import "../globals.css";
 
 const leagueGothic = League_Gothic({
   variable: "--font-league-gothic",
@@ -41,7 +41,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
