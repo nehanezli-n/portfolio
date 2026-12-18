@@ -95,27 +95,36 @@ async function seed() {
   await client.createIfNotExists({
     _id: "homePage",
     _type: "homePage",
+    nameLine1: "Neha",
+    nameLine2: "Nezli",
   });
 
-  await client
-    .patch("homePage")
-    .set({
-      certificationsEyebrow: "Certifications",
-      certificationsHeading: "Where I've trained",
-      certifications: certRefs,
-    })
-    .commit();
+  const existingHome = await client.getDocument("homePage");
+  const homePatch: Record<string, unknown> = {
+    certificationsEyebrow: "Certifications",
+    certificationsHeading: "Where I've trained",
+    certifications: certRefs,
+  };
+  if (!existingHome?.nameLine1) {
+    homePatch.nameLine1 = "Neha";
+  }
+  if (!existingHome?.nameLine2 || existingHome.nameLine2 === "Nezli N") {
+    homePatch.nameLine2 = "Nezli";
+  }
+
+  await client.patch("homePage").set(homePatch).commit();
 
   const homeDraft = await client.getDocument("drafts.homePage");
   if (homeDraft) {
-    await client
-      .patch("drafts.homePage")
-      .set({
-        certificationsEyebrow: "Certifications",
-        certificationsHeading: "Where I've trained",
-        certifications: certRefs,
-      })
-      .commit();
+    const draftPatch: Record<string, unknown> = {
+      certificationsEyebrow: "Certifications",
+      certificationsHeading: "Where I've trained",
+      certifications: certRefs,
+    };
+    if (homeDraft.nameLine2 === "Nezli N") {
+      draftPatch.nameLine2 = "Nezli";
+    }
+    await client.patch("drafts.homePage").set(draftPatch).commit();
   }
 
   await client.createIfNotExists({

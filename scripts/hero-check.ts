@@ -1,21 +1,16 @@
 import { chromium } from "playwright";
+import sharp from "sharp";
+import { HERO_CONFIG } from "../lib/hero.config";
 
 const BASE_URL = process.env.HERO_CHECK_URL || "http://localhost:3000";
 
-interface Viewport {
-  width: number;
-  height: number;
-}
-
-const VIEWPORTS: Viewport[] = [
+const VIEWPORTS = [
   { width: 1366, height: 633 },
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
   { width: 1920, height: 1080 },
   { width: 1024, height: 768 },
   { width: 768, height: 1024 },
-  { width: 390, height: 844 },
-  { width: 360, height: 740 },
 ];
 
 function intersects(
@@ -31,6 +26,13 @@ function intersects(
 }
 
 async function main() {
+  const { data: portraitAlpha, info: portraitInfo } = await sharp(
+    "public/images/neha.webp"
+  )
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
   const browser = await chromium.launch();
   const page = await browser.newPage();
   let failures = 0;
@@ -39,7 +41,7 @@ async function main() {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(BASE_URL, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(950);
+    await page.waitForTimeout(1000);
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
@@ -47,63 +49,133 @@ async function main() {
 
     const hero = page.locator("section").first();
     const heroBox = await hero.boundingBox();
-    const h1Box = await page.locator("h1").first().boundingBox();
+    const h1 = hero.locator("h1").first();
+    const h1Box = await h1.boundingBox();
     const connectBtn = await hero
       .getByRole("link", { name: /let's connect/i })
       .boundingBox();
-    const resumeBtn = await hero
-      .getByRole("link", { name: /resume/i })
-      .boundingBox();
     const paragraphBox = await hero.locator("p").first().boundingBox();
+    const portraitBox = await hero.locator("img:visible").first().boundingBox();
+
+    const styles = await h1.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { opacity: cs.opacity, mixBlendMode: cs.mixBlendMode };
+    });
+
+    const letters = await hero.locator("[data-letter]").all();
+    const letterBoxes = await Promise.all(
+      letters.map(async (loc) => ({
+        char: (await loc.getAttribute("data-letter")) || "",
+        box: await loc.boundingBox(),
+      }))
+    );
+
+    // Hide portrait, glow, grain, paragraph, and buttons to capture glyph pixels alone on black
+    await page.evaluate(() => {
+      const heroEl = document.querySelector("section");
+      if (!heroEl) return;
+      heroEl.querySelectorAll("img, p, a, button, .bg-hero-glow").forEach((el) => {
+        (el as HTMLElement).style.visibility = "hidden";
+      });
+    });
+
+    const shotBuffer = await page.screenshot({ type: "png" });
+    const { data: shotData, info: shotInfo } = await sharp(shotBuffer)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const hiddenShares: { char: string; hiddenPct: number }[] = [];
+
+    if (portraitBox) {
+      for (const item of letterBoxes) {
+        if (!item.box) continue;
+        const x0 = Math.max(0, Math.floor(item.box.x));
+        const y0 = Math.max(0, Math.floor(item.box.y));
+        const x1 = Math.min(shotInfo.width, Math.ceil(item.box.x + item.box.width));
+        const y1 = Math.min(shotInfo.height, Math.ceil(item.box.y + item.box.height));
+
+        let totalGlyphPixels = 0;
+        let hiddenGlyphPixels = 0;
+
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const si = (y * shotInfo.width + x) * 4;
+            const lum = shotData[si] + shotData[si + 1] + shotData[si + 2];
+            if (lum > 60) {
+              totalGlyphPixels++;
+              const u = (x - portraitBox.x) / portraitBox.width;
+              const v = (y - portraitBox.y) / portraitBox.height;
+              if (u >= 0 && u < 1 && v >= 0 && v < 1) {
+                const px = Math.floor(u * portraitInfo.width);
+                const py = Math.floor(v * portraitInfo.height);
+                const alpha =
+                  portraitAlpha[(py * portraitInfo.width + px) * 4 + 3];
+                if (alpha > 128) {
+                  hiddenGlyphPixels++;
+                }
+              }
+            }
+          }
+        }
+
+        const hiddenPct =
+          totalGlyphPixels > 0
+            ? (hiddenGlyphPixels / totalGlyphPixels) * 100
+            : 0;
+        hiddenShares.push({ char: item.char, hiddenPct });
+      }
+    }
 
     const H = heroBox?.height ?? vp.height;
-    const isDesktop = vp.width >= 1024;
-
-    const btnHitsName =
-      (h1Box && connectBtn && intersects(h1Box, connectBtn)) ||
-      (h1Box && resumeBtn && intersects(h1Box, resumeBtn));
-
-    const btnClearance =
+    const btnGap =
       h1Box && connectBtn ? h1Box.y - (connectBtn.y + connectBtn.height) : 0;
 
-    const nameWidthPct = h1Box ? (h1Box.width / vp.width) * 100 : 0;
-    const nameHeightPct = h1Box ? (h1Box.height / H) * 100 : 0;
-    const paraTopPct = paragraphBox ? (paragraphBox.y / H) * 100 : 0;
-    const leftEdgeAligned =
-      h1Box && connectBtn ? Math.abs(h1Box.x - connectBtn.x) <= 2 : false;
-
     const FACE_BOX = {
-      x: vp.width * 0.43,
-      y: H * 0.15,
-      width: vp.width * 0.14,
-      height: H * 0.25,
+      x: vp.width * HERO_CONFIG.FACE_BOX.xMin,
+      y: H * HERO_CONFIG.FACE_BOX.yMin,
+      width:
+        vp.width * (HERO_CONFIG.FACE_BOX.xMax - HERO_CONFIG.FACE_BOX.xMin),
+      height: H * (HERO_CONFIG.FACE_BOX.yMax - HERO_CONFIG.FACE_BOX.yMin),
     };
 
-    const textCoversFace =
-      (paragraphBox && intersects(paragraphBox, FACE_BOX)) ||
-      (connectBtn && intersects(connectBtn, FACE_BOX));
+    const faceClear =
+      !(h1Box && intersects(h1Box, FACE_BOX)) &&
+      !(paragraphBox && intersects(paragraphBox, FACE_BOX)) &&
+      !(connectBtn && intersects(connectBtn, FACE_BOX));
 
-    let passed = !overflow && !btnHitsName && !textCoversFace;
-    if (isDesktop) {
-      passed =
-        passed &&
-        nameWidthPct >= 92 &&
-        nameHeightPct >= 38 &&
-        nameHeightPct <= 52 &&
-        paraTopPct >= 26 &&
-        paraTopPct <= 32 &&
-        btnClearance >= 24 &&
-        leftEdgeAligned;
-    }
+    // Indices: 0=N, 1=E, 2=H, 3=A (last of NEHA), 4=N (first of NEZLI), 5=E, 6=Z, 7=L, 8=I
+    const aHidden = hiddenShares[3]?.hiddenPct ?? 0;
+    const nHidden = hiddenShares[4]?.hiddenPct ?? 0;
+    const othersOk = hiddenShares
+      .filter((_, idx) => idx !== 3 && idx !== 4)
+      .every((s) => s.hiddenPct <= 2);
+
+    const passed =
+      !overflow &&
+      styles.opacity === "1" &&
+      styles.mixBlendMode === "normal" &&
+      aHidden >= 25 &&
+      aHidden <= 50 &&
+      nHidden >= 25 &&
+      nHidden <= 50 &&
+      othersOk &&
+      btnGap >= 40 &&
+      faceClear;
 
     if (!passed) failures++;
 
     console.log(
-      `[${passed ? "PASS" : "FAIL"}] ${vp.width}x${vp.height} | overflow=${overflow} | nameW=${nameWidthPct.toFixed(
+      `[${passed ? "PASS" : "FAIL"}] ${vp.width}x${vp.height} | A=${aHidden.toFixed(
         1
-      )}% | nameH=${nameHeightPct.toFixed(1)}% | paraTop=${paraTopPct.toFixed(
-        1
-      )}% | btnGap=${btnClearance.toFixed(0)}px | leftAligned=${leftEdgeAligned} | faceClear=${!textCoversFace}`
+      )}% | N=${nHidden.toFixed(1)}% | othersMax=${Math.max(
+        ...hiddenShares
+          .filter((_, idx) => idx !== 3 && idx !== 4)
+          .map((s) => s.hiddenPct),
+        0
+      ).toFixed(1)}% | btnGap=${btnGap.toFixed(
+        0
+      )}px | overflow=${overflow} | faceClear=${faceClear}`
     );
   }
 

@@ -6,6 +6,21 @@ export const homePageType = defineType({
   type: "document",
   fields: [
     defineField({
+      name: "nameLine1",
+      title: "Hero name (first word)",
+      type: "string",
+      description: "First word of the hero headline (shown on the left).",
+      initialValue: "Neha",
+    }),
+    defineField({
+      name: "nameLine2",
+      title: "Hero name (second word)",
+      type: "string",
+      description:
+        "Second word of the headline. The last letter of the first word and the first letter of this word tuck behind the portrait.",
+      initialValue: "Nezli",
+    }),
+    defineField({
       name: "certificationsEyebrow",
       title: "Certifications eyebrow",
       type: "string",

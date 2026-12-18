@@ -20,6 +20,8 @@ import {
 export default async function HomePage() {
   const cmsData = await fetchHomeCertifications();
 
+  const nameLine1 = cleanStr(cmsData?.nameLine1) || "Neha";
+  const nameLine2 = cleanStr(cmsData?.nameLine2) || "Nezli";
   const eyebrow =
     cleanStr(cmsData?.certificationsEyebrow) || CERTIFICATIONS_SECTION.eyebrow;
   const heading =
@@ -56,7 +58,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
-      <LanyardHero />
+      <LanyardHero nameLine1={nameLine1} nameLine2={nameLine2} />
       <ShortAbout />
       <CertificationsSection
         eyebrow={eyebrow}

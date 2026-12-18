@@ -12,6 +12,8 @@ export interface SanityCertification {
 }
 
 export interface HomeCertificationsData {
+  nameLine1: string | null;
+  nameLine2: string | null;
   certificationsEyebrow: string | null;
   certificationsHeading: string | null;
   certifications: SanityCertification[] | null;
@@ -24,6 +26,8 @@ export interface AboutCertificationsData {
 export const HOME_CERTIFICATIONS_QUERY = defineQuery(`*[
   _type == "homePage" && _id == "homePage"
 ][0]{
+  nameLine1,
+  nameLine2,
   certificationsEyebrow,
   certificationsHeading,
   certifications[]->{
